@@ -64,6 +64,24 @@ npx api2cli link <app>
 
 `api2cli link` adds `~/.local/bin` to PATH automatically. No `export PATH` needed.
 
+It also wires the skill in two steps:
+
+1. **Canonical**: `~/.agents/skills/<app>-cli` → `~/.cli/<app>-cli/skills/<app>-cli`
+2. **Per-agent**: each existing agent folder (`~/.claude/skills`, `~/.cursor/skills`, `~/.openclaw/workspace/skills`) gets `<app>-cli` symlinked to the canonical entry.
+
+Override either side with flags:
+
+```bash
+# Custom canonical folder
+npx api2cli link <app> -f ~/.agents/skills
+
+# Custom destinations (replaces auto-detected ones)
+npx api2cli link <app> -d ~/.claude/skills ~/.cursor/skills
+
+# Combine both
+npx api2cli link <app> -f ~/.agents/skills -d ~/.claude/skills
+```
+
 ### 6. Finalize skill and README
 
 **This step is mandatory.** The skill must become a real operating guide for another agent, not just a command list — no placeholders, no TODOs.
@@ -79,13 +97,13 @@ npx api2cli link <app>
 
 See [references/skill-generation.md](references/skill-generation.md) for the full introspection workflow, format, quality checklist, and symlink instructions.
 
-To also link skills for OpenClaw:
+OpenClaw is auto-detected if `~/.openclaw/` exists. To force-include it (or any other folder) regardless:
 
 ```bash
-npx api2cli link <app> --openclaw
+npx api2cli link <app> -d ~/.openclaw/workspace/skills
 ```
 
-See [references/openclaw.md](references/openclaw.md) for the one-prompt setup, ClawHub publishing, API key auto-detection, and custom `--skills-path` usage.
+See [references/openclaw.md](references/openclaw.md) for the one-prompt setup, ClawHub publishing, and API key auto-detection.
 
 Also available on ClawHub: `npx clawhub install api2cli`
 

@@ -1,7 +1,17 @@
-import { existsSync, cpSync, readdirSync, statSync, readFileSync, writeFileSync, rmSync, mkdtempSync } from "fs";
-import { join } from "path";
-import { tmpdir } from "os";
-import { execSync } from "child_process";
+import { execSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { TEMPLATE_REPO, TEMPLATE_REPO_PATH } from "./config.js";
 
 interface TemplateVars {
@@ -12,8 +22,18 @@ interface TemplateVars {
   authHeader: string;
 }
 
-/** Clone the template from GitHub into a target directory */
+function getLocalTemplatePath(): string {
+  return join(dirname(fileURLToPath(import.meta.url)), "../../../template");
+}
+
+/** Copy the local template in dev, falling back to GitHub in packaged installs. */
 export function copyTemplate(targetDir: string): void {
+  const localTemplate = getLocalTemplatePath();
+  if (existsSync(localTemplate)) {
+    cpSync(localTemplate, targetDir, { recursive: true });
+    return;
+  }
+
   const tmp = mkdtempSync(join(tmpdir(), "api2cli-"));
   try {
     execSync(`git clone --depth 1 --filter=blob:none --sparse ${TEMPLATE_REPO} ${tmp}/repo`, {

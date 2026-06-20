@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import fm from "front-matter";
 import { db } from "@/db";
 import { skills } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -160,19 +161,19 @@ export async function POST(request: Request) {
 
     let frontmatterInstallCmd: string | null = null;
     if (skillMd) {
-      const frontmatterMatch = skillMd.match(/^---\n([\s\S]*?)\n---/);
-      if (frontmatterMatch) {
-        const nameMatch = frontmatterMatch[1].match(/name:\s*(.+)/);
-        const descMatch = frontmatterMatch[1].match(/description:\s*(.+)/);
-        const catMatch = frontmatterMatch[1].match(/category:\s*(.+)/);
-        const installMatch = frontmatterMatch[1].match(/install_command:\s*(.+)/);
-        if (nameMatch) skillName = nameMatch[1].trim().replace(/^["']|["']$/g, "");
-        if (descMatch) description = descMatch[1].trim();
-        if (catMatch) {
-          const cat = catMatch[1].trim().toLowerCase();
+      try {
+        const parsed = fm<Record<string, string>>(skillMd);
+        if (parsed.attributes.name) skillName = String(parsed.attributes.name).trim();
+        if (parsed.attributes.description) description = String(parsed.attributes.description).trim();
+        if (parsed.attributes.category) {
+          const cat = String(parsed.attributes.category).trim().toLowerCase();
           if (VALID_CATEGORIES.includes(cat)) skillCategory = cat;
         }
-        if (installMatch) frontmatterInstallCmd = installMatch[1].trim().replace(/^["']|["']$/g, "");
+        if (parsed.attributes.install_command) {
+          frontmatterInstallCmd = String(parsed.attributes.install_command).trim();
+        }
+      } catch (e) {
+        console.error("[publish-cli] SKILL.md frontmatter parse failed for", owner, repo, e);
       }
     }
 
@@ -187,17 +188,20 @@ export async function POST(request: Request) {
           .map((f: { name: string }) => f.name.replace(/\.ts$/, ""))
           .filter((n: string) => n !== "example" && n !== "index");
         if (resourceNames.length > 0) {
-          description = description.replace("{{RESOURCES_LIST}}", resourceNames.join(", "));
+          description = description.replaceAll("{{RESOURCES_LIST}}", resourceNames.join(", "));
         } else {
           description = description.replace(" - {{RESOURCES_LIST}}.", ".");
+          description = description.replaceAll("{{RESOURCES_LIST}}", "");
         }
       } else {
         description = description.replace(" - {{RESOURCES_LIST}}.", ".");
+        description = description.replaceAll("{{RESOURCES_LIST}}", "");
       }
     }
 
-    // Strip surrounding quotes from description if present
+    // Strip surrounding quotes and unreplaced template placeholders
     description = description.replace(/^["']|["']$/g, "");
+    description = description.replaceAll(/\{\{[A-Z_]+\}\}/g, "").replace(/\s{2,}/g, " ").trim();
 
     if (!resolvedInstallCommand && !skillName.endsWith("-cli")) {
       skillName = `${skillName}-cli`;

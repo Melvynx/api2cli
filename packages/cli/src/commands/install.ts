@@ -1,10 +1,15 @@
 import { Command } from "commander";
-import { existsSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import { join } from "path";
 import pc from "picocolors";
+import { AGENT_DIRS } from "../lib/agents.js";
 import { getCliDir, getDistDir } from "../lib/config.js";
 import { addToPath } from "../lib/shell.js";
-import { AGENT_DIRS } from "../lib/agents.js";
+import {
+  DEFAULT_AGENTS_SKILLS_DIR,
+  installSkillContent,
+  linkSkillFromSource,
+} from "../lib/skill-link.js";
 
 const REGISTRY_API = "https://api2cli.dev/api";
 
@@ -22,25 +27,10 @@ function parseGithubInput(input: string): { owner: string; repo: string } | null
   return null;
 }
 
-function writeSkillToAgentDirs(
-  skillName: string,
-  source: string | { symlinkFrom: string },
-): void {
-  for (const agent of AGENT_DIRS) {
-    if (!existsSync(join(agent.path, ".."))) continue;
-
-    const skillDir = join(agent.path, skillName);
-    mkdirSync(skillDir, { recursive: true });
-
-    const target = join(skillDir, "SKILL.md");
-    if (typeof source === "string") {
-      writeFileSync(target, source, "utf-8");
-    } else {
-      if (existsSync(target)) unlinkSync(target);
-      symlinkSync(source.symlinkFrom, target);
-    }
-    console.log(`  ${pc.green("+")} Skill installed for ${pc.dim(agent.name)}`);
-  }
+function activeAgentDestDirs(): string[] {
+  return AGENT_DIRS
+    .filter((a) => existsSync(join(a.path, "..")))
+    .map((a) => a.path);
 }
 
 async function fetchRawFile(owner: string, repo: string, path: string): Promise<string | null> {
@@ -85,7 +75,12 @@ async function installPublicSkill(skillName: string, skill: {
   }
 
   if (skillContent) {
-    writeSkillToAgentDirs(skillName, skillContent);
+    installSkillContent({
+      skillName,
+      content: skillContent,
+      agentsDir: DEFAULT_AGENTS_SKILLS_DIR,
+      destDirs: activeAgentDestDirs(),
+    });
   } else {
     console.log(`  ${pc.yellow("!")} No SKILL.md found, skipping skill install`);
   }
@@ -231,9 +226,14 @@ Examples:
     addToPath(app, distDir);
 
     // 5. Install skill to agent directories
-    const skillSource = join(cliDir, "skills", appCli, "SKILL.md");
-    if (existsSync(skillSource)) {
-      writeSkillToAgentDirs(appCli, { symlinkFrom: skillSource });
+    const skillDirSource = join(cliDir, "skills", appCli);
+    if (existsSync(skillDirSource)) {
+      linkSkillFromSource({
+        skillName: appCli,
+        skillSource: skillDirSource,
+        agentsDir: DEFAULT_AGENTS_SKILLS_DIR,
+        destDirs: activeAgentDestDirs(),
+      });
     }
 
     // Track install

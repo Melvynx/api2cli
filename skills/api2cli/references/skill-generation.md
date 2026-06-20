@@ -21,47 +21,137 @@ Capture the output of every `--help` call. Use it to build the resource document
 
 ## 2. Update the SKILL.md description
 
-The description in frontmatter is critical — it's what agents use to decide when to activate the skill.
+The `description` field in frontmatter is critical - it's what agents use to decide when to activate the skill. Replace the `{{DESCRIPTION_HELP}}` placeholder with a rich, multi-paragraph description.
 
 **Requirements:**
-- List ALL resource names as a comma-separated list
-- Include trigger phrases specific to the API domain (what the user might say)
-- Include the API service name
-- Write in third person
-- Keep under 1024 chars
+- Use YAML `>-` (folded scalar) for multi-line
+- Start with a purpose statement describing what the CLI does and listing resource names
+- Add a "Use this skill whenever..." paragraph with scope of what it covers
+- Add a "Common scenarios:" section with 5-7 bullet points of concrete user requests
+- End with a "Prefer this skill whenever..." line listing trigger phrases
+- Keep under 2048 chars
 
 **Format:**
 ```yaml
-description: "Manage <Service> via CLI - <resource1>, <resource2>, <resource3>. Use when user mentions '<service>', '<trigger1>', '<trigger2>', or wants to interact with the <Service> API."
+description: >-
+  Manage <Service> via CLI - <resource1>, <resource2>, <resource3>, and <resource4>.
+  Handles <domain-verb1>, <domain-verb2>, <domain-verb3>, and <domain-verb4>.
+
+  Use this skill whenever working with <Service> or <domain-area>. This includes
+  <specific-activity-1>, <specific-activity-2>, <specific-activity-3>,
+  and <specific-activity-4>.
+
+  Common scenarios:
+  - <concrete user request 1>
+  - <concrete user request 2>
+  - <concrete user request 3>
+  - <concrete user request 4>
+  - <concrete user request 5>
+
+  Prefer this skill whenever the user mentions "<service>", "<trigger1>",
+  "<trigger2>", "<trigger3>", or any <domain> management task.
 ```
 
 **Examples across different domains:**
 
 Social media:
 ```yaml
-description: "Manage Typefully via CLI - me, social-sets, drafts, media, tags, queue. Use when user mentions 'typefully', 'create draft', 'schedule post', 'social media drafts', or wants to interact with the Typefully API."
+description: >-
+  Manage Typefully via CLI - drafts, social-sets, media, tags, queue, and me.
+  Handles draft creation, scheduling, publishing, and social media management.
+
+  Use this skill whenever working with Typefully or social media scheduling.
+  This includes creating and editing drafts, scheduling posts across platforms,
+  managing social media accounts, uploading media, and organizing content with tags.
+
+  Common scenarios:
+  - creating a new draft and scheduling it for tomorrow
+  - listing all scheduled posts for the week
+  - publishing a draft immediately across X and LinkedIn
+  - uploading images and attaching them to a draft
+  - checking which social accounts are connected
+  - organizing drafts by adding or removing tags
+  - fetching the posting queue to see what's next
+
+  Prefer this skill whenever the user mentions "typefully", "create draft",
+  "schedule post", "social media drafts", "publish post",
+  or any social media scheduling task.
 ```
 
 Email:
 ```yaml
-description: "Manage agentmail.to via CLI - inboxes, messages, threads, webhooks, pods, api-keys. Use when user mentions 'agentmail', 'email inbox', 'send email via agentmail', or wants to interact with the AgentMail API."
+description: >-
+  Manage agentmail.to via CLI - inboxes, messages, threads, webhooks, pods,
+  and api-keys. Handles email sending, inbox management, and webhook configuration.
+
+  Use this skill whenever working with AgentMail or programmatic email.
+  This includes creating and managing inboxes, sending and reading messages,
+  inspecting email threads, and configuring webhooks for delivery events.
+
+  Common scenarios:
+  - creating a new inbox for a project or workflow
+  - sending a transactional email and checking delivery status
+  - listing recent messages in an inbox
+  - setting up a webhook to notify on new incoming emails
+  - managing API keys for different environments
+
+  Prefer this skill whenever the user mentions "agentmail", "email inbox",
+  "send email", "email webhook", or any programmatic email task.
 ```
 
 Banking:
 ```yaml
-description: "Manage Mercury Banking via CLI - accounts, transactions, recipients, transfers, invoices. Use when user mentions 'mercury', 'bank balance', 'wire transfer', 'send payment', or wants to interact with the Mercury API."
+description: >-
+  Manage Mercury Banking via CLI - accounts, transactions, recipients,
+  transfers, and invoices. Handles account management, payment processing,
+  and financial reporting.
+
+  Use this skill whenever working with Mercury or banking operations.
+  This includes checking account balances, viewing transaction history,
+  managing payment recipients, creating invoices, and initiating transfers.
+
+  Common scenarios:
+  - checking current account balances and details
+  - viewing recent transactions or searching transaction history
+  - adding a new payment recipient for wire transfers
+  - creating or viewing invoices for clients
+  - initiating a transfer between accounts
+  - exporting transaction data as JSON for accounting
+
+  Prefer this skill whenever the user mentions "mercury", "bank balance",
+  "wire transfer", "send payment", "transactions",
+  or any banking management task.
 ```
 
 Link management:
 ```yaml
-description: "Manage Dub.co via CLI - links, domains, tags, folders, customers, analytics. Use when user mentions 'dub', 'shorten URL', 'create short link', 'link analytics', or wants to interact with the Dub API."
+description: >-
+  Manage Dub.co short links via CLI - links, domains, tags, folders,
+  customers, and analytics. Handles URL shortening, link tracking,
+  and click analytics.
+
+  Use this skill whenever working with short links, URL shortening,
+  or link management. This includes creating branded short links,
+  managing custom domains, tracking link analytics, and organizing
+  links with tags and folders.
+
+  Common scenarios:
+  - creating or updating short links (mlv.sh, dub.sh)
+  - checking link click analytics and performance
+  - managing custom domains for short links
+  - organizing links with tags and folders
+  - managing customers and their associated links
+  - bulk link operations
+
+  Prefer this skill whenever the user mentions "short link", "shorten URL",
+  "Dub", "dub.co", "link analytics", or any URL shortening task.
 ```
 
 **Bad example:**
 ```yaml
 description: "Manage typefully via CLI. Use when user mentions 'typefully' or wants to interact with the typefully API."
 ```
-Missing resource list, no domain-specific triggers — an agent can't tell what this CLI does.
+Missing resource list, no scenarios, no domain-specific triggers - an agent can't tell what this CLI is good at or when to reach for it.
 
 ## 3. Set the category
 
@@ -69,14 +159,15 @@ Replace `{{CATEGORY}}` with the most fitting value:
 
 | Category | Use for |
 |----------|---------|
-| `social-media` | Twitter/X, LinkedIn, scheduling, drafts |
-| `email` | Inboxes, messages, newsletters, transactional |
-| `payments` | Billing, invoices, subscriptions, transfers |
-| `analytics` | Metrics, tracking, dashboards |
+| `social` | Twitter/X, LinkedIn, scheduling, drafts |
+| `finance` | Banking, billing, invoices, payments, transfers |
 | `devtools` | CI/CD, hosting, DNS, monitoring |
-| `crm` | Contacts, deals, pipelines |
-| `storage` | Files, buckets, CDN |
-| `communication` | Chat, SMS, notifications |
+| `marketing` | Email, newsletters, SEO, ads, campaigns |
+| `productivity` | Tasks, notes, calendars, bookmarks |
+| `communication` | Chat, SMS, Slack, Discord, notifications |
+| `analytics` | Metrics, tracking, dashboards |
+| `ai` | AI/ML, LLMs, model APIs |
+| `ecommerce` | Shops, products, orders, carts |
 | `other` | If nothing above fits |
 
 ## 4. Write the task-oriented sections first
@@ -213,23 +304,40 @@ Edit `~/.cli/<app>-cli/README.md`:
 
 ## 8. Symlink skill to agent directories
 
-Symlink (not copy) so the skill stays in sync with the repo. Only symlink to agents that exist on the system.
+`api2cli link <app>` does this for you. The layout is:
 
-```bash
-# Claude Code
-mkdir -p ~/.claude/skills/<app>-cli
-ln -sf ~/.cli/<app>-cli/skills/<app>-cli/SKILL.md ~/.claude/skills/<app>-cli/SKILL.md
-
-# Cursor
-mkdir -p ~/.cursor/skills/<app>-cli
-ln -sf ~/.cli/<app>-cli/skills/<app>-cli/SKILL.md ~/.cursor/skills/<app>-cli/SKILL.md
-
-# OpenClaw
-mkdir -p ~/.openclaw/workspace/skills/<app>-cli
-ln -sf ~/.cli/<app>-cli/skills/<app>-cli/SKILL.md ~/.openclaw/workspace/skills/<app>-cli/SKILL.md
+```
+~/.agents/skills/<app>-cli       -> ~/.cli/<app>-cli/skills/<app>-cli   (canonical, whole dir)
+~/.claude/skills/<app>-cli       -> ~/.agents/skills/<app>-cli          (per-agent symlink)
+~/.cursor/skills/<app>-cli       -> ~/.agents/skills/<app>-cli
+~/.openclaw/workspace/skills/<app>-cli -> ~/.agents/skills/<app>-cli
 ```
 
-Check if the agent directory exists before symlinking (e.g. `~/.claude/`, `~/.cursor/`).
+Only agents whose parent directory exists on the system are linked.
+
+If you need to do it manually (no CLI available), use directory symlinks (not file symlinks) so `references/` and other assets follow:
+
+```bash
+# 1. Canonical entry in the universal agents folder
+mkdir -p ~/.agents/skills
+ln -sfn ~/.cli/<app>-cli/skills/<app>-cli ~/.agents/skills/<app>-cli
+
+# 2. Per-agent symlinks point at the canonical entry
+mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/<app>-cli ~/.claude/skills/<app>-cli
+mkdir -p ~/.cursor/skills && ln -sfn ~/.agents/skills/<app>-cli ~/.cursor/skills/<app>-cli
+mkdir -p ~/.openclaw/workspace/skills && ln -sfn ~/.agents/skills/<app>-cli ~/.openclaw/workspace/skills/<app>-cli
+```
+
+Check that each agent's parent directory exists (e.g. `~/.claude/`, `~/.cursor/`) before adding its symlink.
+
+To customize either side via the CLI:
+
+```bash
+npx api2cli link <app> -f ~/.agents/skills -d ~/.claude/skills ~/.cursor/skills
+```
+
+- `-f, --folder <path>`  canonical folder (default `~/.agents/skills`)
+- `-d, --dest <paths...>` destinations (replaces auto-detected list when provided)
 
 ## 9. Validate the generated skill
 
@@ -249,9 +357,13 @@ If the command fails or the output format differs, fix the skill before proceedi
 
 Before considering the skill done, verify:
 
-- [ ] Description lists ALL resources by name
+- [ ] Description uses `>-` multi-line YAML format (not a one-liner)
+- [ ] Description starts with a purpose statement listing all resources
+- [ ] Description includes "Use this skill whenever..." paragraph with scope
+- [ ] Description includes "Common scenarios:" with 5-7 concrete bullet points
+- [ ] Description ends with "Prefer this skill whenever..." with trigger phrases
 - [ ] Description includes domain-specific trigger phrases (not just the app name)
-- [ ] Description is written in third person
+- [ ] No `{{DESCRIPTION_HELP}}` placeholder remains in the description
 - [ ] Category is set to a specific value (not `other` unless nothing fits)
 - [ ] `When To Use This Skill` explains the jobs the CLI is good at
 - [ ] `Capabilities` summarizes real operations, not only resource names

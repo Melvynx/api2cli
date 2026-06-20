@@ -1,7 +1,7 @@
 ---
-name: {{APP_NAME}}
-description: "Manage {{APP_NAME}} via CLI - {{RESOURCES_LIST}}. Use when user mentions '{{APP_NAME}}' or wants to interact with the {{APP_NAME}} API."
-category: {{CATEGORY}}
+name: {{APP_CLI}}
+description: "Manage {{APP_NAME}} with {{APP_CLI}}. Use for generated API CLI commands, authentication, resources, JSON output, and agent-driven {{APP_NAME}} API workflows."
+category: "other"
 ---
 
 # {{APP_CLI}}
@@ -10,21 +10,25 @@ category: {{CATEGORY}}
 
 Use the `{{APP_CLI}}` skill when you need to:
 
-{{WHEN_TO_USE_HELP}}
+- inspect or automate the {{APP_NAME}} API from a terminal
+- authenticate with the generated `auth` commands
+- list available generated resources and actions
+- run API commands with parseable `--json` output
+- update this skill after adding real resource commands
 
 ## Capabilities
 
-Document the actual capabilities of `{{APP_CLI}}` after inspecting the generated commands.
-Prefer task-oriented bullets over endpoint names.
-
-{{CAPABILITIES_HELP}}
+- Provides a generated CLI shell for the {{APP_NAME}} API.
+- Stores tokens in `~/.config/tokens/{{APP_CLI}}.txt`.
+- Supports standard output flags such as `--json`, `--format`, `--verbose`, `--no-color`, and `--no-header`.
+- Should be finalized with real resource tables after implementing resources.
 
 ## Common Use Cases
 
-Add concrete, domain-specific requests an agent could solve with this CLI.
-Keep them short and action-oriented.
-
-{{USE_CASES_HELP}}
+- "Show me the available {{APP_NAME}} CLI commands."
+- "Authenticate the {{APP_NAME}} CLI and test the token."
+- "Run this {{APP_NAME}} API command and parse the JSON output."
+- "Document the generated {{APP_NAME}} resource commands in this skill."
 
 ## Setup
 
@@ -58,7 +62,8 @@ Token is stored in `~/.config/tokens/{{APP_CLI}}.txt`.
 
 ## Resources
 
-{{RESOURCES_HELP}}
+Run the help commands below after implementing resources, then replace this
+section with concrete command tables for every resource and action.
 
 ## Output Format
 
