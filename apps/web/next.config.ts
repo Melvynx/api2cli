@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["twitter-api-v2"],
+  outputFileTracingIncludes: {
+    "/llms.txt": ["./content/docs/**/*"],
+    "/sitemap.xml": ["./content/docs/**/*"],
+  },
   async redirects() {
     return [
       {

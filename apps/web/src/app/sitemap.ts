@@ -2,11 +2,19 @@ import type { MetadataRoute } from "next";
 import { db } from "@/db";
 import { skills } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { getAllDocs } from "./docs/doc-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let cliUrls: MetadataRoute.Sitemap = [];
+
+  const docUrls: MetadataRoute.Sitemap = (await getAllDocs()).map((doc) => ({
+    url: `https://api2cli.dev${doc.url}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: doc.slug === "" ? 0.8 : 0.7,
+  }));
 
   try {
     const allSkills = await db
@@ -37,48 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
-    {
-      url: "https://api2cli.dev/docs",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://api2cli.dev/docs/getting-started",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://api2cli.dev/docs/agent-integration",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://api2cli.dev/docs/create-cli",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://api2cli.dev/docs/resources",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: "https://api2cli.dev/docs/commands",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: "https://api2cli.dev/docs/marketplace",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
+    ...docUrls,
     ...cliUrls,
   ];
 }
